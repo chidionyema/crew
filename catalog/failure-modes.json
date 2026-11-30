@@ -1,0 +1,67 @@
+{
+ "modes": [
+  {
+   "id": "crew.vendored-pin-unreadable",
+   "trigger": "scripts/pinned_vendored.py cannot read or parse .estate-guards-pin.json",
+   "resolution": {
+    "kind": "rerouted",
+    "action": "the helper exits 2 and prints nothing, so 12-mature-platform and 15-code-standard exempt no file and grade every vendored copy as code written here; tests/test_estate_guards_pin.py reds the same pin"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.mature-platform-undeclared",
+   "trigger": "a script added on the branch carries no Standard:/Deviation:/Rejected: header and is not a byte-pinned vendored copy",
+   "resolution": {
+    "kind": "prevented",
+    "action": "12-mature-platform exits 1 naming the file and the header line to add; verify.sh counts FAIL and crew-qa blocks the merge"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.code-standard-broken",
+   "trigger": "a Python, shell or workflow file changed on the branch fails ruff, pyright, shellcheck or actionlint and is not a byte-pinned vendored copy",
+   "resolution": {
+    "kind": "prevented",
+    "action": "15-code-standard exits 1 with every finding and its rule; verify.sh counts FAIL and crew-qa blocks the merge"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.verify-root-unreachable",
+   "trigger": "CREW_ROOT names no directory, or the gate runs outside a git checkout",
+   "resolution": {
+    "kind": "escalated",
+    "action": "the check exits 2 and scripts/verify.sh counts it CANNOT RUN with the missing prerequisite printed; it is never counted as a pass"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.verify-no-merge-base",
+   "trigger": "the branch shares no merge-base with origin/main or main (a shallow clone or an orphan branch)",
+   "resolution": {
+    "kind": "escalated",
+    "action": "the check exits 2 and scripts/verify.sh counts it CANNOT RUN naming the missing base; it never guesses which files are new and is never counted as a pass"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.verify-no-pyproject",
+   "trigger": "the tree has no pyproject.toml, so there is no Python standard to grade against",
+   "resolution": {
+    "kind": "escalated",
+    "action": "15-code-standard exits 2 and scripts/verify.sh counts it CANNOT RUN with the reason printed; it is never counted as a pass"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  },
+  {
+   "id": "crew.verify-selftest-failed",
+   "trigger": "an arm of 12-mature-platform --selftest no longer holds (the gate accepts a bad header or refuses a good one)",
+   "resolution": {
+    "kind": "prevented",
+    "action": "--selftest exits non-zero, the falsifier reds the suite step of crew-qa, and the merge is blocked until the gate's own arms hold again"
+   },
+   "falsifier": "tests/test_vendored_pinned_exemption.py"
+  }
+ ]
+}

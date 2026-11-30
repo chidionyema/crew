@@ -33,7 +33,7 @@
 #
 # exit 0 pass | exit 1 a changed file breaks the standard | exit 2 CANNOT RUN
 set -uo pipefail
-cd "${CREW_ROOT:-$(git rev-parse --show-toplevel)}" || exit 2
+cd "${CREW_ROOT:-$(git rev-parse --show-toplevel)}" || exit 2  # FM:crew.verify-root-unreachable
 
 # A worktree has no .venv of its own -- it shares the checkout it was cut from -- and the
 # first run of this gate reported BLIND from inside one while ruff sat installed two
@@ -51,7 +51,7 @@ SHELLCHECK="$(find_tool shellcheck || true)"
 ACTIONLINT="$(find_tool actionlint || true)"
 PY="$(find_tool python || true)"; [ -n "$PY" ] || PY="$(command -v python3)"
 
-[ -f pyproject.toml ] || { echo "BLIND: no pyproject.toml, so no Python standard to check against."; exit 2; }
+[ -f pyproject.toml ] || { echo "BLIND: no pyproject.toml, so no Python standard to check against."; exit 2; }  # FM:crew.verify-no-pyproject
 
 # The base is where this branch left main, not main's tip: a file somebody else changed
 # after I branched is not mine to answer for.
@@ -63,7 +63,7 @@ if [ -z "$BASE" ]; then
   # changed does not get to guess.
   echo "BLIND: no merge base with main. On a runner that means a shallow checkout;"
   echo "set \`fetch-depth: 0\` on actions/checkout. Refusing to guess which files are new."
-  exit 2
+  exit 2  # FM:crew.verify-no-merge-base
 fi
 
 # Committed on the branch, plus uncommitted work -- otherwise the gate passes on the
@@ -75,6 +75,18 @@ changed_files() {
   } | grep -v '^$' | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done
 }
 ALL="$(changed_files)"
+# A vendored file whose bytes equal its pin is a copy of code graded where it was written; it is
+# held to its pin by tests/test_estate_guards_pin.py. One edited byte and it is graded here like
+# any other file (scripts/pinned_vendored.py, shared with 12-mature-platform.sh so the two gates
+# agree). A pin that cannot be read exempts nothing.
+VENDORED="$(python3 scripts/pinned_vendored.py 2>/dev/null || true)"
+if [ -n "$VENDORED" ] && [ -n "$ALL" ]; then
+  SKIPPED="$(printf '%s\n' "$ALL" | grep -xF -f <(printf '%s\n' "$VENDORED") || true)"
+  if [ -n "$SKIPPED" ]; then
+    printf '%s\n' "$SKIPPED" | sed 's/^/vendored, byte-identical to its pin, not graded here: /'
+    ALL="$(printf '%s\n' "$ALL" | grep -vxF -f <(printf '%s\n' "$VENDORED") || true)"
+  fi
+fi
 # A file is what its shebang says it is. The extension is a hint, and on this estate the
 # scripts a person types the name of -- `bin/crew`, `scripts/estate-snapshot` -- do not
 # carry one, because a user-facing command should not make anyone type `.py`.
@@ -314,4 +326,4 @@ if [ -n "$WOULD" ]; then
   n_new=$(count "$PY_NEW")
   echo "  ($WOULD on $n_new shebang-python file(s), reported above and not yet enforced)"
 fi
-exit "$rc"
+exit "$rc"  # FM:crew.code-standard-broken

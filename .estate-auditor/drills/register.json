@@ -1,0 +1,73 @@
+{
+ "derived": "ids and has-a-command only, projected from estate-guards drills/register.json at the pinned commit; the auditor reads nothing else from it (drill_ids)",
+ "drills": [
+  {
+   "id": "no-anthropic",
+   "cmd": true
+  },
+  {
+   "id": "rebuild",
+   "cmd": true
+  },
+  {
+   "id": "estate-bundle-restore",
+   "cmd": true
+  },
+  {
+   "id": "offsite-backup-restore",
+   "cmd": true
+  },
+  {
+   "id": "key-escrow-restore",
+   "cmd": true
+  },
+  {
+   "id": "secret-rotation",
+   "cmd": false
+  },
+  {
+   "id": "telegram-delivery",
+   "cmd": true
+  },
+  {
+   "id": "windows-rebuild",
+   "cmd": false
+  },
+  {
+   "id": "github-gone",
+   "cmd": true
+  },
+  {
+   "id": "cloudflare-gone",
+   "cmd": false
+  },
+  {
+   "id": "stripe-gone",
+   "cmd": false
+  },
+  {
+   "id": "db-integrity",
+   "cmd": true
+  },
+  {
+   "id": "recovery-posture",
+   "cmd": true
+  },
+  {
+   "id": "substrate-never-sleeps",
+   "cmd": true
+  },
+  {
+   "id": "oke-rebuild",
+   "cmd": true
+  },
+  {
+   "id": "static-secret-gate",
+   "cmd": true
+  },
+  {
+   "id": "export-database",
+   "cmd": true
+  }
+ ]
+}

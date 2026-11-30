@@ -42,7 +42,7 @@
 #
 # exit 0 pass | exit 1 an added script declares nothing | exit 2 CANNOT RUN
 set -uo pipefail
-cd "${CREW_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}" || exit 2
+cd "${CREW_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}" || exit 2  # FM:crew.verify-root-unreachable
 
 MARKERS='^[[:space:]]*#?[[:space:]]*(Standard|Deviation|Rejected):[[:space:]]*[^[:space:]]'
 
@@ -100,7 +100,7 @@ selftest() {
 	return "$fail"
 }
 
-if [ "${1:-}" = "--selftest" ]; then selftest; exit $?; fi
+if [ "${1:-}" = "--selftest" ]; then selftest; exit $?; fi  # FM:crew.verify-selftest-failed
 
 base=""
 for ref in origin/main main; do
@@ -109,8 +109,14 @@ done
 if [ -z "$base" ]; then
 	echo "CANNOT RUN: no merge-base against origin/main or main."
 	echo "A gate that cannot reach its evidence reports BLIND, never a pass."
-	exit 2
+	exit 2  # FM:crew.verify-no-merge-base
 fi
+
+# A vendored file whose bytes equal its pin is a copy of code graded where it was written; it is
+# held to its pin by tests/test_estate_guards_pin.py, not graded here as a script crew wrote.
+# One edited byte and it is graded like any other addition (scripts/pinned_vendored.py).
+# A pin that cannot be read exempts nothing.
+VENDORED="$(python3 scripts/pinned_vendored.py 2>/dev/null || true)"
 
 added=""
 while IFS= read -r f; do
@@ -121,6 +127,10 @@ while IFS= read -r f; do
 	case "$f" in
 		tests/*) continue ;;  # incident tests, rung 4 of the testing law
 	esac
+	if [ -n "$VENDORED" ] && printf '%s\n' "$VENDORED" | grep -qxF -- "$f"; then
+		echo "vendored, byte-identical to its pin, not graded here: $f"
+		continue
+	fi
 	[ -f "$f" ] || continue
 	added="$added$f
 "
@@ -160,7 +170,7 @@ if [ -n "$bare" ]; then
 	echo
 	echo "If you cannot name the tool, you have not looked yet, and the headline of"
 	echo "$HOME/AGENTS.md says you may not write the file until you have."
-	exit 1
+	exit 1  # FM:crew.mature-platform-undeclared
 fi
 
 echo "pass: every script added on this branch names what it replaces."

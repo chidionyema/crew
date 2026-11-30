@@ -80,6 +80,104 @@ nothing about the second.
 Should have: called the endpoint and reported the status codes. The 200 on `/me`
 is the fact that kills the "inactive account" story, and it cost one command.
 
+**2026-11-16 — every agent printed YIELD/1 numbers no command had produced, and
+the gate accepted them**
+He said: "this is what yield means not printing yield and fake number screens …
+that needs to be banned, yield needs to be proven."
+Broke: evidence or it didn't happen. `estate-protocol` checked the *shape* of a
+record — any 64-hex string passed as "evidence", and `tests_pass` was typed in by
+the agent rather than read from a run. Three classes of fake report validated.
+Should have: the gate re-runs the recorded command. It now does: `verify` re-executes
+`cmd`, recomputes the sha256 of stdout+stderr, re-derives `tests_pass/fail` from the
+output, and requires an operating receipt whose line re-hashes; `check` refuses an
+unproven record. Falsifier `~/.estate/libexec/protocol-falsifier.py` proves three
+known-bad reports are refused and a genuine one accepted (5/5).
+
+**2026-11-16 — the founder carried a git bundle by hand because the estate built
+the outbound half of a handoff and not the inbound half**
+He said: "why am I having to do this? what have we not built?"
+Broke: solve the class. `repo-export` packs a repo for another model; no intent,
+script or door existed to receive what comes back (`ls ~/.estate/intents | rg -i
+'artifact|bundle|intake|transfer'` → `repo-export.yaml` only). So the only transport
+left was the founder, which is the one thing he must never be.
+Should have: an intake that proves the artifact with the producer's own oracle.
+`estate-artifact-intake` now hashes, runs `git bundle verify` *and* an actual fetch
+(a 200-byte truncation passes `bundle verify`, exit 0 — the header verifies; the
+fetch is what fails: `index-pack died`), and files a manifest in quarantine. The
+transfer itself still needs one credential inside the sandbox; that is a secret, not
+a build.
+
+**2026-11-16 — I attributed the router's 4,961 duplicate decision sequences to
+"two concurrent writers". The measurement says otherwise: one writer did it.**
+He said: nothing; the ledger's health did.
+Broke: check the class before broadcasting it. `pennyd` 0.2.0 marks the first
+invalid row, keeps `seq`/`head` at the last *verified* prefix, and then appends
+to the same file — so every restart re-emits the sequence numbers of the corrupt
+suffix. Live proof: after a clean epoch-2 cutover, 11 verified rows, one restart,
+and the file grew to 102 rows with 44 duplicate sequence numbers from one pid.
+Should have: named the class `ledger-resume-without-rotation` first. Second
+defect, proved black-box with a minimal reproducer
+(`~/.estate/libexec/pennyd-ledger-float-repro.sh`): a row whose `usd_est` needs
+more than ten fractional digits is written with a value the verifier rejects
+(rounded 0.0265989 -> ok:true; long 0.026598899999999998 -> tampered_at 2). Both
+have to be fixed where the source lives — and `idp` cannot build them today:
+`penny-core` in main fails `cargo test` on pre-existing damage (a `format!`
+containing the truncation marker in shaping.rs, a duplicate `now_day` in
+budget.rs, a malformed string literal in a decision_log test). A replay artifact
+was committed as source. That is why the deployed 0.2.0 has no source of record.
+
+**2026-11-16 — the third-party "sovereign BDD lockdown v3" drop was not safe to
+install as shipped, and its own receipts were the reason nobody checked**
+He said: "review it, get it operational as wide as possible, tell me if we can
+mandate it universally."
+Broke: proved the artifact by its own suite (5/5, config sha f180b08f) and then
+measured the six things the suite does not cover. v3 defects, each reproduced on
+this host: (1) the git shim banned the bare tokens `-n` and `-f` for every
+subcommand, so `git log -n 1` and `git diff -f` were refused; (2) it only inspected
+flags, so `git push origin +main` and `git push origin :branch` -- the force and
+delete the list exists to stop -- passed; (3) `git -C dir push --force` skipped every
+push ban because the global option's value was read as the subcommand; (4) the gh
+shim assumed /opt/homebrew/bin/gh with a /usr/local/bin/gh.real fallback the
+installer never created, so every `gh` call failed rc=127; (5) it banned
+`gh auth token`, which is the delivery credential greenlane/github.py and
+idp-bdd-proof-gate read; (6) the HMAC key was the literal FOUNDER_SOVEREIGN_HMAC_KEY
+in the source, so receipts are forgeable by anyone who reads it -- and the installer
+set core.hooksPath over the estate's own hooks and chflags-locked a 0.18s test run
+in as the pre-commit gate.
+Should have: grade the boundary, not the test count. v3.1 lives at
+~/.estate/sovereign/lockdown with both suites green (BDD 5/5, falsifier 19/19),
+keys from ESTATE_RECEIPT_KEY, refspec/-C/`--no-verify` scoped to refs/wip/*, and a
+real gh resolved from PATH. It is a PATH-level gate for managed shells, not an
+enforcement boundary: /usr/bin/git bypasses it, so the universal mandate still rests
+on the server-side rulesets and the repo hooks. Do not copy a shim over
+/usr/local/bin.
+
+**2026-11-16 — red pull requests existed because the pre-push wall never ran, and
+where it ran it could pass without grading anything**
+He said: "im seeing failing prs, should not happen, checks happen at pre-push."
+Broke: measured the three ways the door was open. (1) `.githooks/pre-push` was mode
+100644 in `/Users/roseonyema/Documents/code/idp` and in the `idp-retirement`
+worktree, so git skipped it with a hint nobody reads -- two of the eleven worktrees
+were pushing with no gate at all; `chmod +x` restored it and the hook now runs and
+refuses (`FAIL claim-gate 75 file(s) outside every claim's paths`). (2) The parity
+wall (`.githooks/pre-push` diff adding `bin/pr-parity --mode prepush`) exists only as
+an uncommitted edit in one worktree, so every other worktree pushes without it --
+land it. (3) `bin/pr-parity --only <context-that-does-not-exist>` printed
+`VERDICT PASS` after running zero checks, and it executed checks with `cwd=ROOT`
+while `--head` named another commit, so it graded the wrong tree: `--head 21173dc6`
+(PR #8192) said fast-gate PASS while CI failed bddproof, registry drift and
+diagnosis on the same commit.
+Should have: a wall that runs something and grades what will land. Fixed now:
+unknown `--only` exits 2, an empty run is `BLIND` (never PASS), checks run in a
+detached worktree at `--head`, and the hook's wall call is bounded to 240s. Still
+open and owned by the platform: CI's `control-primitive-freeze` grades
+`git log -1 HEAD`, which on a `pull_request` checkout is the synthetic merge commit
+(`Merge e818e3d0 into 2268863b`), so a workflow-touching PR can never carry the seal
+on the commit CI reads -- it must grade `github.event.pull_request.head.sha`. PR
+#8192's remaining failures are mechanical and local-visible: no BDD-PROOF block,
+`bin/capability-index emit --write` not re-run, and no `Diagnosis:` line for the
+router change.
+
 **2026-11-18 — pennyd's budget ledger was not a record of reservations, so money
 could be encumbered without being written down, released at midnight, and charged
 twice on a retry**

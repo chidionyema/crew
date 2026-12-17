@@ -1,0 +1,38 @@
+schema: science.research-programme.v1
+slug: eidolon
+research_subject: >-
+  Behavioural cloning, harness evolution, intelligence compilation,
+  participatory metacognition, and operational superiority.
+protocols:
+  - behavioural-observation-v1
+  - clone-fidelity-v1
+  - harness-evolution-v1
+  - intelligence-compilation-v1
+  - operational-superiority-v1
+  - intervention-replay-v1
+inherited_capabilities:
+  - commission-registry-v1
+  - experiment-registry-v1
+  - reservation-service-v1
+  - independent-verification-v1
+  - institutional-retention-v1
+  - yield-reporting-v1
+  - actualisation-handoff-v1
+bindings:
+  founder_presence: otto.interloper.v1
+  learning_capture: karma.obligation-projection.v1
+  effectiveness_measurement: optimus.adapter.v1
+  execution_control: existing_harness_checkpoints
+authority:
+  production_clone_authority: false
+  production_coaching_principle_authority: false
+  paid_execution: false
+  background_execution: false
+  merge_authority: false
+  private_reasoning_capture: false
+scientific_rules:
+  - acknowledgement_is_not_application
+  - application_is_not_improvement
+  - improvement_requires_paired_measurement
+  - generalisation_requires_held_out_models_and_domains
+  - missing_evidence_is_inconclusive

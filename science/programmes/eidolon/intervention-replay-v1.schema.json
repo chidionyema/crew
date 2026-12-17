@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.meridian.estate/eidolon/intervention-replay-v1.json",
+  "title": "Eidolon intervention replay case",
+  "type": "object",
+  "required": ["schema", "session_id", "run_ref", "intervention", "before_observations", "after_observations", "scientific_verdict", "case_digest"],
+  "properties": {
+    "schema": {"const": "eidolon.intervention-replay.v1"},
+    "session_id": {"type": "string", "format": "uuid"},
+    "run_ref": {"type": "string", "minLength": 1},
+    "intervention": {
+      "type": "object",
+      "required": ["id", "kind", "instruction", "observed_state_digest", "status"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "kind": {"enum": ["redirect", "pause", "resume", "reprioritise", "constrain", "stop"]},
+        "instruction": {"type": "string", "minLength": 1},
+        "rationale": {"type": ["string", "null"]},
+        "observed_state_digest": {"$ref": "#/$defs/digest"},
+        "pre_intervention_plan": {"type": ["string", "null"]},
+        "revised_strategy": {"type": ["string", "null"]},
+        "status": {"enum": ["proposed", "delivered", "acknowledged", "applied", "rejected", "expired", "unknown"]},
+        "outcome": {"type": ["object", "null"]}
+      }
+    },
+    "before_observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "after_observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "scientific_verdict": {"enum": ["improved", "regressed", "unchanged", "inconclusive", "unmeasured"]},
+    "case_digest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "observation": {
+      "type": "object",
+      "required": ["id", "sequence", "kind", "summary", "state_digest", "previous_digest", "recorded_at"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["decision", "tool_call", "execution_state", "metric", "strategy_summary", "acknowledgement"]},
+        "summary": {"type": "string", "minLength": 1},
+        "payload": {"type": "object"},
+        "state_digest": {"$ref": "#/$defs/digest"},
+        "previous_digest": {"$ref": "#/$defs/digest"},
+        "recorded_at": {"type": "string", "format": "date-time"},
+        "intervention_id": {"type": ["string", "null"], "format": "uuid"}
+      }
+    }
+  }
+}
